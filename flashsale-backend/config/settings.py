@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 from pathlib import Path
 import os
 from dotenv import load_dotenv
+from urllib.parse import quote
 load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -41,6 +42,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
+    'orders',
     'inventory',
 ]
 
@@ -85,7 +87,13 @@ DATABASES = {
         "PASSWORD": os.environ["FLASHSALE_DB_PASSWORD"],
         "HOST": "127.0.0.1",
         "PORT": "3306",
-        "OPTIONS": {"charset": "utf8mb4"},
+        "OPTIONS": {
+    "charset": "utf8mb4",
+    "init_command": (
+        "SET SESSION default_storage_engine='InnoDB', "
+        "SESSION sql_mode='STRICT_TRANS_TABLES'"
+    ),
+},
     }
 }
 
@@ -129,3 +137,21 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+CELERY_BROKER_URL = (
+    f"redis://{quote(os.getenv('REDIS_USERNAME'), safe='')}:"
+    f"{quote(os.getenv('REDIS_PASSWORD'), safe='')}@"
+    f"{os.getenv('REDIS_HOST')}:{os.getenv('REDIS_PORT')}/0"
+)
+
+CELERY_BEAT_SCHEDULE = {
+    "expire-reservations": {
+        "task": "inventory.tasks.expire_reservations_task",
+        "schedule": 60.0,
+    },
+}
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": (
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        "rest_framework.authentication.SessionAuthentication",
+    ),
+}

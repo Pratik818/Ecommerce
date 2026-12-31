@@ -14,16 +14,28 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+
 from django.urls import path
 from .views import ProductDetailAPIView
 from .views import ReservationCreateAPIView
+from .views import ReservationConfirmAPIView
+from .views import MyReservationsAPIView
+from .views import ReservationCancelAPIView
+from .views import ProductListAPIView
 
 urlpatterns = [
+    path("products/<str:sku>/", ProductDetailAPIView.as_view(), name="product-detail"),
+    path("reserve/", ReservationCreateAPIView.as_view(), name="reservation"),
     path(
-        'products/<str:sku>/',
-        ProductDetailAPIView.as_view(),
-        name='product-detail'
+        "reservations/<int:reservation_id>/confirm/",
+        ReservationConfirmAPIView.as_view(),
+        name="reservation-confirm",
     ),
-    path("reserve/", ReservationCreateAPIView.as_view(),name='reservation'),
-
+    path("my-reservations/", MyReservationsAPIView.as_view(), name="my-reservations"),
+    path(
+        "reservations/<int:reservation_id>/cancel/",
+        ReservationCancelAPIView.as_view(),
+        name="reservation-cancel",
+    ),
+    path("products/", ProductListAPIView.as_view(), name="product-list"),
 ]
